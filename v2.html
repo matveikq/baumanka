@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РК-3 · Начертательная геометрия (МГТУ им. Баумана) — Все билеты</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surf: #ffffff;
+    --surf2: #eef3fa;
+    --surf3: #e3ecf7;
+    --ink: #0f1d33;
+    --ink2: #344763;
+    --mut: #62748e;
+    --line: #d6e1ee;
+    --line2: #bdcde0;
+    --grid: rgba(15, 78, 170, 0.05);
+    --acc: #1d6ce0;
+    --acc-soft: rgba(29, 108, 224, 0.12);
+    --red: #dc2626;
+    --red-soft: rgba(220, 38, 38, 0.12);
+    --teal: #0f766e;
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.13);
+    --paper: #ffffff;
+    --shadow: 0 6px 24px rgba(15, 29, 51, 0.08);
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1322;
+    --surf: #111c30;
+    --surf2: #17253f;
+    --surf3: #1f3152;
+    --ink: #eaf0fa;
+    --ink2: #bfd0e6;
+    --mut: #869cb8;
+    --line: #233658;
+    --line2: #324c78;
+    --grid: rgba(111, 176, 255, 0.045);
+    --acc: #3b82f6;
+    --acc-soft: rgba(59, 130, 246, 0.18);
+    --red: #ff625c;
+    --red-soft: rgba(255, 98, 92, 0.17);
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.15);
+    --paper: #ffffff;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .app {
+    max-width: 1540px;
+    margin: 0 auto;
+    padding: 12px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, var(--acc), var(--teal), var(--red));
+    opacity: 0.78;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge-logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--acc), #1d4ed8);
+    color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 12px; color: var(--mut); }
+
+  /* Number selector card */
+  .variants-card {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .variants-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .variants-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mut);
+    margin-right: 4px;
+  }
+  .var-num {
+    min-width: 40px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line2);
+    background: var(--surf2);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .14s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .var-num:hover {
+    border-color: var(--acc);
+    background: var(--surf3);
+    transform: translateY(-1px);
+  }
+  .var-num.active {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+  }
+
+  /* Subbar А / Б / В (высвечивается после выбора цифры варианта) */
+  .subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .subbar.hidden { display: none; }
+  .tabs {
+    display: inline-flex;
+    background: var(--surf2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 4px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--mut);
+    padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all .15s;
+  }
+  .tab-btn:hover { color: var(--ink); background: var(--surf3); }
+  .tab-btn.active { background: var(--acc); color: #fff; }
+
+  .btn {
+    border: 1px solid var(--line2); background: var(--surf2); color: var(--ink);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { background: var(--surf3); border-color: var(--acc); }
+  .btn.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.38; cursor: default; }
+
+  .task-banner {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--acc);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--ink2);
+  }
+  .task-banner b { color: var(--ink); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.85fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1060px) { .workspace { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surf);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .sheet-head {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+    background: var(--surf2);
+  }
+  .step-nav-mini { display: flex; align-items: center; gap: 6px; }
+  .step-counter { font-size: 12.5px; font-weight: 700; color: var(--ink); min-width: 92px; text-align: center; }
+  .step-dots { display: flex; gap: 4px; padding: 8px 12px 0; }
+  .step-dot {
+    flex: 1; height: 5px; border-radius: 99px; background: var(--line2);
+    cursor: pointer; transition: all .18s;
+  }
+  .step-dot.done { background: var(--acc); opacity: 0.6; }
+  .step-dot.active { background: var(--red); opacity: 1; height: 6px; }
+
+  .paper-wrap { padding: 10px; background: var(--surf2); }
+  .paper {
+    background: var(--paper);
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    cursor: grab;
+  }
+  .paper:active { cursor: grabbing; }
+  .svg-stage { transform-origin: center center; transition: transform 0.12s ease-out; }
+  .svg-stage svg { display: block; width: 100%; height: auto; max-height: 75vh; margin: 0 auto; }
+
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 10px 16px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--surf);
+    font-size: 12px; color: var(--mut);
+  }
+  .leg-i { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-sw { width: 20px; height: 0; border-top: 2px solid #0f172a; display: inline-block; }
+
+  .side-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+  .step-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    letter-spacing: 0.02em; text-transform: uppercase;
+  }
+  .pill.num { background: var(--red-soft); color: var(--red); }
+  .pill.phase { background: var(--acc-soft); color: var(--acc); }
+  .step-title { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.28; }
+
+  .box { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line); background: var(--surf2); }
+  .box.do { border-left: 3px solid var(--acc); }
+  .box.why { border-left: 3px solid var(--teal); }
+  .box.chk { border-left: 3px solid var(--amber); background: var(--amber-soft); }
+  .box-h {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--mut); margin-bottom: 4px;
+  }
+  .box.chk .box-h { color: var(--amber); }
+  .box p { margin: 0; font-size: 13.5px; color: var(--ink); }
+
+  .nav-footer { display: flex; gap: 8px; }
+  .nav-footer .btn { flex: 1; justify-content: center; padding: 9px 12px; font-size: 13px; }
+
+  .step-list {
+    border-top: 1px solid var(--line);
+    padding: 10px 12px 12px;
+    display: flex; flex-direction: column; gap: 4px;
+    max-height: 290px; overflow-y: auto;
+  }
+  .step-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 9px; border-radius: 8px; cursor: pointer;
+    font-size: 12.5px; color: var(--ink2); transition: all .12s;
+    border: 1px solid transparent;
+  }
+  .step-item:hover { background: var(--surf2); color: var(--ink); }
+  .step-item.active {
+    background: var(--acc-soft); color: var(--ink);
+    border-color: var(--acc); font-weight: 700;
+  }
+  .step-idx {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--surf3); color: var(--mut);
+    font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-item.active .step-idx { background: var(--acc); color: #fff; }
+
+  .kbd-hint { font-size: 11.5px; color: var(--mut); }
+  kbd {
+    background: var(--surf2); border: 1px solid var(--line2);
+    border-radius: 4px; padding: 1px 5px; font-size: 11px;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+
+  .empty-hint {
+    background: var(--surf);
+    border: 1px dashed var(--line2);
+    border-radius: var(--radius);
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--mut);
+    font-size: 15px;
+  }
+  .empty-hint b { color: var(--ink); }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .btn.active-toggle {
+    background: var(--acc); color: #fff; border-color: var(--acc);
+  }
+
+  /* Режим «Скрыть вспомогательные» — оставляем контур, ответ и подписи результата */
+  .svg-stage.hide-aux .link,
+  .svg-stage.hide-aux .link-vis,
+  .svg-stage.hide-aux .aux-blue,
+  .svg-stage.hide-aux .hf,
+  .svg-stage.hide-aux .diag,
+  .svg-stage.hide-aux .nv-cat,
+  .svg-stage.hide-aux .nv-cat2,
+  .svg-stage.hide-aux .nv-hyp,
+  .svg-stage.hide-aux .lnv,
+  .svg-stage.hide-aux .tan0,
+  .svg-stage.hide-aux .norm0,
+  .svg-stage.hide-aux .merid,
+  .svg-stage.hide-aux .perp-sph,
+  .svg-stage.hide-aux .sphere-arc,
+  .svg-stage.hide-aux .cyl-cut,
+  .svg-stage.hide-aux .trace-thick,
+  .svg-stage.hide-aux .plane-wave,
+  .svg-stage.hide-aux .plane-fill,
+  .svg-stage.hide-aux .ra,
+  .svg-stage.hide-aux .ra-dot,
+  .svg-stage.hide-aux .tick-eq,
+  .svg-stage.hide-aux .tick-nv,
+  .svg-stage.hide-aux .tick-nv2,
+  .svg-stage.hide-aux .tick-nv3,
+  .svg-stage.hide-aux .pt-aux,
+  .svg-stage.hide-aux .pt-nv,
+  .svg-stage.hide-aux .pt-nv2,
+  .svg-stage.hide-aux .pt-tan0,
+  .svg-stage.hide-aux .pt-sph,
+  .svg-stage.hide-aux .lbl-aux,
+  .svg-stage.hide-aux .lbl-aux-blue,
+  .svg-stage.hide-aux .lbl-hf,
+  .svg-stage.hide-aux .lbl-nv,
+  .svg-stage.hide-aux .lbl-nv2,
+  .svg-stage.hide-aux .lbl-tan0,
+  .svg-stage.hide-aux .lbl-norm0,
+  .svg-stage.hide-aux .lbl-sph {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  /* Полноэкранный режим чертежа */
+  .card.sheet-fullscreen {
+    position: fixed; inset: 10px; z-index: 9999;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .card.sheet-fullscreen .paper-wrap { flex: 1; display: flex; overflow: hidden; }
+  .card.sheet-fullscreen .paper { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .card.sheet-fullscreen .svg-stage svg { max-height: calc(100vh - 135px); }
+
+
+  .dwg { width: auto; max-width: 100%; max-height: 73vh; height: auto; margin: 0 auto; display: block; font-family: "PT Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  .dwg text { user-select: none; paint-order: stroke; stroke: #ffffff; stroke-width: 3.4px; stroke-linejoin: round; }
+  .axis-x { stroke: #334155; stroke-width: 1.05; fill: none; }
+  .centerline { stroke: #94a3b8; stroke-width: 0.9; stroke-dasharray: 14 3.5 2 3.5; fill: none; }
+  .given { stroke: #0f172a; stroke-width: 1.85; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .given-soft { stroke: #64748b; stroke-width: 1.25; fill: none; stroke-linecap: round; }
+  .hidden-given { stroke: #475569; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+  .link { stroke: #94a3b8; stroke-width: 0.85; stroke-dasharray: 4 3; fill: none; }
+  .link-vis { stroke: #d97706; stroke-width: 1.15; stroke-dasharray: 5 3; fill: none; }
+  .aux, .aux-blue { stroke: #2563eb; stroke-width: 1.15; fill: none; }
+  .hf { stroke: #0284c7; stroke-width: 1.35; fill: none; }
+  .diag { stroke: #6366f1; stroke-width: 1.15; stroke-dasharray: 7 3.5; fill: none; }
+  .nv-cat { stroke: #0d9488; stroke-width: 1.3; fill: none; }
+  .nv-cat2 { stroke: #7c3aed; stroke-width: 1.3; fill: none; }
+  .nv-hyp { stroke: #0f766e; stroke-width: 1.55; fill: none; }
+  .lnv { stroke: #7c3aed; stroke-width: 1.45; fill: none; }
+  .tan1 { stroke: #0284c7; stroke-width: 1.75; fill: none; }
+  .tan0 { stroke: #d97706; stroke-width: 1.35; fill: none; }
+  .tan2 { stroke: #0f766e; stroke-width: 1.75; fill: none; }
+  .norm0 { stroke: #9333ea; stroke-width: 1.15; stroke-dasharray: 6 3; fill: none; }
+  .norm { stroke: #7c3aed; stroke-width: 1.85; fill: none; }
+  .merid { stroke: #475569; stroke-width: 1.0; fill: none; }
+  .perp-sph { stroke: #0284c7; stroke-width: 1.0; stroke-dasharray: 4 2.5; fill: none; }
+  .sphere-arc { stroke: #16a34a; stroke-width: 1.05; fill: none; opacity: 0.85; }
+  .cyl-cut { stroke: #2563eb; stroke-width: 1.1; fill: none; }
+  .trace-thick { stroke: #0f172a; stroke-width: 3.1; stroke-linecap: butt; }
+  .plane-wave { stroke: #0f766e; stroke-width: 1.35; fill: none; stroke-linecap: round; }
+  .plane-fill { fill: rgba(15, 118, 110, 0.10); stroke: none; }
+  .ra { stroke: #334155; stroke-width: 0.95; fill: none; }
+  .ra-dot { fill: #334155; stroke: none; }
+  .tick, .tick-eq { stroke: #dc2626; stroke-width: 1.35; }
+  .tick-nv { stroke: #0d9488; stroke-width: 1.4; }
+  .tick-nv2 { stroke: #7c3aed; stroke-width: 1.4; }
+  .tick-nv3 { stroke: #0f766e; stroke-width: 1.45; }
+  .res { stroke: #dc2626; stroke-width: 2.55; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .res-hid { stroke: #dc2626; stroke-width: 2.05; stroke-dasharray: 7 4.5; fill: none; stroke-linecap: round; }
+  .res-fill { fill: rgba(220, 38, 38, 0.06); stroke: none; }
+  .pt-given { fill: #ffffff; stroke: #0f172a; stroke-width: 1.8; }
+  .pt-aux { fill: #2563eb; stroke: #ffffff; stroke-width: 0.9; }
+  .pt-key { fill: #dc2626; stroke: #ffffff; stroke-width: 1.0; }
+  .pt-res { fill: #dc2626; stroke: #ffffff; stroke-width: 1.1; }
+  .pt-nv { fill: #0f766e; stroke: #ffffff; stroke-width: 0.9; }
+  .pt-nv2 { fill: #7c3aed; stroke: #ffffff; stroke-width: 0.9; }
+  .pt-tan0 { fill: #d97706; stroke: #ffffff; stroke-width: 0.9; }
+  .pt-norm { fill: #7c3aed; stroke: #ffffff; stroke-width: 0.9; }
+  .pt-sph { fill: #16a34a; stroke: #ffffff; stroke-width: 0.9; }
+  .pt-vis { fill: #d97706; stroke: #ffffff; stroke-width: 1.2; }
+
+  .lbl-axis { font-size: 14px; font-style: italic; font-weight: 700; fill: #334155; }
+  .lbl-plane { font-size: 13px; font-style: italic; font-weight: 700; fill: #475569; }
+  .lbl-given { font-size: 14px; font-style: italic; font-weight: 700; fill: #0f172a; }
+  .lbl-aux { font-size: 12.5px; font-style: italic; font-weight: 600; fill: #475569; }
+  .lbl-aux-blue { font-size: 12.5px; font-style: italic; font-weight: 700; fill: #1d4ed8; }
+  .lbl-hf { font-size: 13.5px; font-style: italic; font-weight: 700; fill: #0369a1; }
+  .lbl-plane-sig { font-size: 15px; font-style: italic; font-weight: 800; fill: #0f766e; }
+  .lbl-key { font-size: 13.5px; font-style: italic; font-weight: 800; fill: #b91c1c; }
+  .lbl-res { font-size: 14.5px; font-style: italic; font-weight: 800; fill: #dc2626; }
+  .lbl-nv { font-size: 12.5px; font-style: italic; font-weight: 700; fill: #0f766e; }
+  .lbl-nv2 { font-size: 12.5px; font-style: italic; font-weight: 700; fill: #6d28d9; }
+  .lbl-tan1 { font-size: 13.5px; font-style: italic; font-weight: 700; fill: #0369a1; }
+  .lbl-tan0 { font-size: 12.5px; font-style: italic; font-weight: 700; fill: #b45309; }
+  .lbl-tan2 { font-size: 13.5px; font-style: italic; font-weight: 700; fill: #0f766e; }
+  .lbl-norm0 { font-size: 12.5px; font-style: italic; font-weight: 700; fill: #9333ea; }
+  .lbl-norm { font-size: 14px; font-style: italic; font-weight: 800; fill: #6d28d9; }
+  .lbl-sph { font-size: 11.5px; font-style: italic; font-weight: 700; fill: #15803d; }
+  .lbl-vis { font-size: 13.5px; font-style: italic; font-weight: 800; fill: #b45309; }
+
+  .dwg g.step-hidden { display: none; }
+  .dwg g.step-past { opacity: 0.72; transition: opacity 0.18s ease; }
+  .dwg g.step-active { opacity: 1; transition: opacity 0.18s ease; }
+  .dwg.show-all g.step-past { opacity: 1; }
+
+  .vis-main   { stroke: #0f172a; stroke-width: 2.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vis-thin   { stroke: #64748b; stroke-width: 0.9; fill: none; }
+  .vis-dash   { stroke: #334155; stroke-width: 1.25; stroke-dasharray: 6 3.5; fill: none; }
+  .vis-axis   { stroke: #475569; stroke-width: 0.95; stroke-dasharray: 16 3.5 2.5 3.5; fill: none; }
+  .vis-link   { stroke: #94a3b8; stroke-width: 0.75; stroke-dasharray: 3 3; fill: none; }
+  .vis-const  { stroke: #0284c7; stroke-width: 1.05; stroke-dasharray: 8 4; fill: none; }
+  .cut-line   { stroke: #dc2626; stroke-width: 2.8; fill: none; stroke-linecap: square; }
+  .cut-arrow  { stroke: #dc2626; stroke-width: 1.5; fill: #dc2626; }
+  .cut-lbl    { font-family: -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #dc2626; }
+  .wave-break { stroke: #0f172a; stroke-width: 1.2; fill: none; stroke-linecap: round; }
+  .hole-hi    { stroke: #dc2626; stroke-width: 2.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .hole-dash  { stroke: #dc2626; stroke-width: 1.35; stroke-dasharray: 6 3.5; fill: none; }
+  .hatch-poly { fill: url(#gostHatch); stroke: #0f172a; stroke-width: 2.1; stroke-linejoin: round; }
+  .hatch-bg   { fill: #ffffff; stroke: none; }
+  .pt-lbl     { font-family: -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #0284c7; }
+  .view-cap   { font-family: -apple-system, sans-serif; font-size: 13px; font-weight: 700; fill: #475569; }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="badge-logo">РК3</div>
+      <div>
+        <h1>Инженерная графика · РК-3 · Билет № 16</h1>
+        <div class="brand-sub">Три проекции + горизонтальный и профильный разрезы · пошаговый разбор по ГОСТ 2.305</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="themeBtn">Светлая / Темная</button>
+    </div>
+  </header>
+
+  <!-- ВАРИАНТЫ ПО ЦИФРАМ -> ПОСЛЕ КЛИКА ВЫСВЕЧИВАЮТСЯ А / Б / В -->
+  <section class="variants-card">
+    <div class="variants-row" id="variantNums">
+      <span class="variants-label">Вариант:</span>
+    </div>
+    <div class="subbar hidden" id="subbar">
+      <div class="tabs" id="taskTabs" role="tablist"></div>
+      <div class="kbd-hint">Клавиши: <kbd>←</kbd> <kbd>→</kbd> шаги · <kbd>Space</kbd> автопоказ · колесо / перетаскивание — зум</div>
+    </div>
+  </section>
+
+  <!-- ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ -->
+  <div id="emptyHint" class="empty-hint">
+    Выбери номер варианта сверху — появятся задачи <b>А</b>, <b>Б</b> и <b>В</b> с пошаговым чертежом.
+  </div>
+
+  <div id="mainArea" style="display:none; flex-direction:column; gap:10px;">
+    <div class="task-banner" id="taskBanner"></div>
+
+    <div class="workspace">
+      <div class="card" id="sheetCard">
+        <div class="sheet-head">
+          <div class="step-nav-mini">
+            <button class="btn" onclick="stepMove(-1)">← Назад</button>
+            <span class="step-counter" id="stepCounter"></span>
+            <button class="btn primary" onclick="stepMove(1)">Дальше →</button>
+            <button class="btn" id="playBtn" onclick="togglePlay()">▶ Авто</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn" id="auxBtn" onclick="toggleAux()">Скрыть вспом.</button>
+            <button class="btn" onclick="showAllSteps()">Весь чертеж</button>
+            <button class="btn" onclick="zoomSheet(0.15)">+</button>
+            <button class="btn" onclick="zoomSheet(-0.15)">−</button>
+            <button class="btn" onclick="resetSheet()">100%</button>
+            <button class="btn" id="fsBtn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
+          </div>
+        </div>
+        <div class="step-dots" id="stepDots"></div>
+        <div class="paper-wrap">
+          <div class="paper" id="paper">
+            <div class="svg-stage" id="svgStage"></div>
+          </div>
+        </div>
+        <div class="legend-bar" id="legendBar"></div>
+      </div>
+
+      <div class="card">
+        <div class="side-body" id="sideBody"></div>
+        <div class="step-list" id="stepList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TICKETS = [{"num": 16, "tasks": {"A": {"short": "Билет № 16 · 3 вида и разрезы", "banner": "Билет № 16: Достроить горизонтальную и профильную проекции фигуры (усеченная шестиугольная пирамида + призма). Выполнить горизонтальный и профильный разрезы. K — сквозное отверстие.", "svg": "<svg class=\"dwg\" viewBox=\"-20.0 -22.0 730.0 574.0\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n  <pattern id=\"gostHatch\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\">\n    <line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"8\" stroke=\"#0f172a\" stroke-width=\"0.9\"/>\n  </pattern>\n</defs>\n<g data-step=\"0\">\n<line class=\"vis-axis\" x1=\"210.0\" y1=\"60.0\" x2=\"210.0\" y2=\"268.0\"/>\n<line class=\"vis-axis\" x1=\"210.0\" y1=\"310.0\" x2=\"210.0\" y2=\"526.0\"/>\n<line class=\"vis-axis\" x1=\"102.0\" y1=\"418.0\" x2=\"318.0\" y2=\"418.0\"/>\n<polyline class=\"vis-main\" points=\"132.1,250.0 287.9,250.0 256.8,162.0 256.8,80.0 163.2,80.0 163.2,162.0 132.1,250.0\"/>\n<line class=\"vis-main\" x1=\"163.2\" y1=\"162.0\" x2=\"256.8\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"210.0\" y1=\"250.0\" x2=\"210.0\" y2=\"220.0\"/>\n<line class=\"vis-main\" x1=\"210.0\" y1=\"122.0\" x2=\"210.0\" y2=\"80.0\"/>\n<polygon class=\"vis-main\" points=\"185.0,220.0 235.0,220.0 235.0,122.0 185.0,122.0\"/>\n<polyline class=\"vis-thin\" points=\"185.0,140.0 127.0,102.0 93.0,102.0\"/>\n<circle cx=\"185.0\" cy=\"140.0\" r=\"2.5\" fill=\"#0f172a\"/>\n<text class=\"view-cap\" x=\"103.0\" y=\"98.0\" text-anchor=\"start\">K</text>\n<circle class=\"vis-thin\" cx=\"210.0\" cy=\"418.0\" r=\"90.0\"/>\n<circle class=\"vis-thin\" cx=\"210.0\" cy=\"418.0\" r=\"54.0\"/>\n<polygon class=\"vis-main\" points=\"210.0,328.0 287.9,373.0 287.9,463.0 210.0,508.0 132.1,463.0 132.1,373.0\"/>\n<polygon class=\"vis-main\" points=\"210.0,364.0 256.8,391.0 256.8,445.0 210.0,472.0 163.2,445.0 163.2,391.0\"/>\n<line class=\"vis-main\" x1=\"210.0\" y1=\"328.0\" x2=\"210.0\" y2=\"364.0\"/>\n<line class=\"vis-main\" x1=\"287.9\" y1=\"373.0\" x2=\"256.8\" y2=\"391.0\"/>\n<line class=\"vis-main\" x1=\"287.9\" y1=\"463.0\" x2=\"256.8\" y2=\"445.0\"/>\n<line class=\"vis-main\" x1=\"210.0\" y1=\"508.0\" x2=\"210.0\" y2=\"472.0\"/>\n<line class=\"vis-main\" x1=\"132.1\" y1=\"463.0\" x2=\"163.2\" y2=\"445.0\"/>\n<line class=\"vis-main\" x1=\"132.1\" y1=\"373.0\" x2=\"163.2\" y2=\"391.0\"/>\n</g>\n<g data-step=\"1\">\n<line class=\"vis-const\" x1=\"442.0\" y1=\"312.0\" x2=\"650.0\" y2=\"520.0\"/>\n<text class=\"pt-lbl\" x=\"658.0\" y=\"520.0\" text-anchor=\"start\">45°</text>\n<line class=\"vis-link\" x1=\"287.9\" y1=\"250.0\" x2=\"458.0\" y2=\"250.0\"/>\n<line class=\"vis-link\" x1=\"256.8\" y1=\"162.0\" x2=\"494.0\" y2=\"162.0\"/>\n<line class=\"vis-link\" x1=\"256.8\" y1=\"80.0\" x2=\"494.0\" y2=\"80.0\"/>\n<line class=\"vis-link\" x1=\"299.9\" y1=\"328.0\" x2=\"458.0\" y2=\"328.0\"/><line class=\"vis-link\" x1=\"458.0\" y1=\"328.0\" x2=\"458.0\" y2=\"250.0\"/>\n<line class=\"vis-link\" x1=\"299.9\" y1=\"508.0\" x2=\"638.0\" y2=\"508.0\"/><line class=\"vis-link\" x1=\"638.0\" y1=\"508.0\" x2=\"638.0\" y2=\"250.0\"/>\n<line class=\"vis-link\" x1=\"299.9\" y1=\"364.0\" x2=\"494.0\" y2=\"364.0\"/><line class=\"vis-link\" x1=\"494.0\" y1=\"364.0\" x2=\"494.0\" y2=\"162.0\"/>\n<line class=\"vis-link\" x1=\"299.9\" y1=\"472.0\" x2=\"602.0\" y2=\"472.0\"/><line class=\"vis-link\" x1=\"602.0\" y1=\"472.0\" x2=\"602.0\" y2=\"162.0\"/>\n<line class=\"vis-axis\" x1=\"548.0\" y1=\"60.0\" x2=\"548.0\" y2=\"268.0\"/>\n<polyline class=\"vis-main\" points=\"458.0,250.0 638.0,250.0 602.0,162.0 602.0,80.0 494.0,80.0 494.0,162.0 458.0,250.0\"/>\n<line class=\"vis-main\" x1=\"494.0\" y1=\"162.0\" x2=\"602.0\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"503.0\" y1=\"250.0\" x2=\"521.0\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"593.0\" y1=\"250.0\" x2=\"575.0\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"521.0\" y1=\"162.0\" x2=\"521.0\" y2=\"80.0\"/>\n<line class=\"vis-main\" x1=\"575.0\" y1=\"162.0\" x2=\"575.0\" y2=\"80.0\"/>\n</g>\n<g data-step=\"2\">\n<line class=\"vis-link\" x1=\"185.0\" y1=\"220.0\" x2=\"185.0\" y2=\"481.3\"/>\n<line class=\"vis-link\" x1=\"235.0\" y1=\"220.0\" x2=\"235.0\" y2=\"481.3\"/>\n<polyline class=\"hole-hi\" points=\"185.0,457.6 185.0,481.3 210.0,495.7 235.0,481.3 235.0,457.6\"/>\n<polyline class=\"hole-hi\" points=\"185.0,378.4 185.0,354.7 210.0,340.3 235.0,354.7 235.0,378.4\"/>\n<line class=\"hole-dash\" x1=\"185.0\" y1=\"378.4\" x2=\"185.0\" y2=\"457.6\"/>\n<line class=\"hole-dash\" x1=\"235.0\" y1=\"378.4\" x2=\"235.0\" y2=\"457.6\"/>\n<circle cx=\"210.0\" cy=\"220.0\" r=\"2.8\" fill=\"#dc2626\"/>\n<text class=\"pt-lbl\" x=\"215.0\" y=\"234.0\" text-anchor=\"start\">1''</text>\n<circle cx=\"210.0\" cy=\"495.7\" r=\"2.8\" fill=\"#dc2626\"/>\n<text class=\"pt-lbl\" x=\"216.0\" y=\"507.7\" text-anchor=\"start\">1'</text>\n<circle cx=\"185.0\" cy=\"481.3\" r=\"2.8\" fill=\"#dc2626\"/>\n<text class=\"pt-lbl\" x=\"169.0\" y=\"491.3\" text-anchor=\"start\">2'</text>\n</g>\n<g data-step=\"3\">\n<line class=\"vis-link\" x1=\"235.0\" y1=\"122.0\" x2=\"602.0\" y2=\"122.0\"/>\n<line class=\"vis-link\" x1=\"235.0\" y1=\"220.0\" x2=\"625.7\" y2=\"220.0\"/>\n<line class=\"hole-dash\" x1=\"494.0\" y1=\"122.0\" x2=\"602.0\" y2=\"122.0\"/>\n<line class=\"hole-dash\" x1=\"470.3\" y1=\"220.0\" x2=\"625.7\" y2=\"220.0\"/>\n<polyline class=\"hole-dash\" points=\"508.4,122.0 508.4,162.0 484.7,220.0\"/>\n<polyline class=\"hole-dash\" points=\"587.6,122.0 587.6,162.0 611.3,220.0\"/>\n<circle cx=\"625.7\" cy=\"220.0\" r=\"2.8\" fill=\"#dc2626\"/>\n<text class=\"pt-lbl\" x=\"631.7\" y=\"224.0\" text-anchor=\"start\">1'''</text>\n<circle cx=\"611.3\" cy=\"220.0\" r=\"2.8\" fill=\"#dc2626\"/>\n<text class=\"pt-lbl\" x=\"605.3\" y=\"234.0\" text-anchor=\"start\">2'''</text>\n</g>\n<g data-step=\"4\">\n<line class=\"cut-line\" x1=\"110.1\" y1=\"192.0\" x2=\"128.1\" y2=\"192.0\"/>\n<line class=\"cut-line\" x1=\"291.9\" y1=\"192.0\" x2=\"309.9\" y2=\"192.0\"/>\n<line class=\"cut-arrow\" x1=\"118.1\" y1=\"172.0\" x2=\"118.1\" y2=\"190.0\"/>\n<polygon class=\"cut-arrow\" points=\"118.1,191.0 114.6,182.0 121.6,182.0\"/>\n<line class=\"cut-arrow\" x1=\"301.9\" y1=\"172.0\" x2=\"301.9\" y2=\"190.0\"/>\n<polygon class=\"cut-arrow\" points=\"301.9,191.0 298.4,182.0 305.4,182.0\"/>\n<text class=\"cut-lbl\" x=\"108.1\" y=\"182.0\" text-anchor=\"end\">А</text>\n<text class=\"cut-lbl\" x=\"311.9\" y=\"182.0\" text-anchor=\"start\">А</text>\n<rect class=\"hatch-bg\" x=\"98.0\" y=\"306.0\" width=\"224.0\" height=\"224.0\"/>\n<text class=\"cut-lbl\" x=\"210.0\" y=\"320.0\" text-anchor=\"middle\">А–А</text>\n<line class=\"vis-axis\" x1=\"210.0\" y1=\"324.0\" x2=\"210.0\" y2=\"524.0\"/>\n<line class=\"vis-axis\" x1=\"102.0\" y1=\"418.0\" x2=\"318.0\" y2=\"418.0\"/>\n<polygon class=\"vis-main\" points=\"210.0,328.0 287.9,373.0 287.9,463.0 210.0,508.0 132.1,463.0 132.1,373.0\"/>\n<line class=\"vis-main\" x1=\"267.4\" y1=\"384.9\" x2=\"287.9\" y2=\"373.0\"/>\n<line class=\"vis-main\" x1=\"267.4\" y1=\"451.1\" x2=\"287.9\" y2=\"463.0\"/>\n<line class=\"vis-main\" x1=\"152.6\" y1=\"451.1\" x2=\"132.1\" y2=\"463.0\"/>\n<line class=\"vis-main\" x1=\"152.6\" y1=\"384.9\" x2=\"132.1\" y2=\"373.0\"/>\n<line class=\"vis-main\" x1=\"210.0\" y1=\"495.7\" x2=\"210.0\" y2=\"508.0\"/>\n<line class=\"vis-main\" x1=\"210.0\" y1=\"340.3\" x2=\"210.0\" y2=\"328.0\"/>\n<polygon class=\"hatch-poly\" points=\"152.6,384.9 185.0,366.2 185.0,469.8 152.6,451.1\"/>\n<polygon class=\"hatch-poly\" points=\"235.0,366.2 267.4,384.9 267.4,451.1 235.0,469.8\"/>\n<polyline class=\"vis-main\" points=\"185.0,469.8 185.0,481.3 210.0,495.7 235.0,481.3 235.0,469.8\"/>\n<polyline class=\"vis-main\" points=\"185.0,366.2 185.0,354.7 210.0,340.3 235.0,354.7 235.0,366.2\"/>\n</g>\n<g data-step=\"5\">\n<rect class=\"hatch-bg\" x=\"444.0\" y=\"62.0\" width=\"208.0\" height=\"204.0\"/>\n<line class=\"vis-axis\" x1=\"548.0\" y1=\"60.0\" x2=\"548.0\" y2=\"268.0\"/>\n<polyline class=\"vis-main\" points=\"548.0,250.0 458.0,250.0 494.0,162.0 494.0,80.0 548.0,80.0\"/>\n<line class=\"vis-main\" x1=\"494.0\" y1=\"162.0\" x2=\"548.0\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"503.0\" y1=\"250.0\" x2=\"521.0\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"521.0\" y1=\"162.0\" x2=\"521.0\" y2=\"80.0\"/>\n<polygon class=\"hatch-poly\" points=\"548.0,122.0 602.0,122.0 602.0,80.0 548.0,80.0\"/>\n<polygon class=\"hatch-poly\" points=\"548.0,250.0 638.0,250.0 625.7,220.0 548.0,220.0\"/>\n<polyline class=\"vis-main\" points=\"587.6,122.0 587.6,162.0 611.3,220.0\"/>\n<line class=\"vis-main\" x1=\"575.0\" y1=\"122.0\" x2=\"575.0\" y2=\"162.0\"/>\n<line class=\"vis-main\" x1=\"575.0\" y1=\"162.0\" x2=\"586.9\" y2=\"220.0\"/>\n<line class=\"vis-main\" x1=\"575.0\" y1=\"162.0\" x2=\"587.6\" y2=\"162.0\"/>\n</g>\n<g data-step=\"6\">\n\n</g>\n</svg>", "steps": [{"phase": "Условие", "title": "Исходные данные (Билет № 16)", "do": "Перечерчиваем вид спереди (П2) и вид сверху (П1). Снизу — правильная усеченная шестиугольная пирамида, сверху — правильная шестиугольная призма. Вершины шестиугольников направлены по оси Y (вперед и назад), поэтому на П2 прямо по оси идет вертикальное ребро. Тонкие окружности на П1 — вспомогательные окружности построения шестиугольников.", "why": "Сквозное прямоугольное отверстие K расположено симметрично и прорезает насквозь переднее и заднее ребра (на уровне отверстия центральное ребро на П2 пропадает).", "check": "Проверь, что отверстие K пересекает границу стыка усеченной пирамиды и призмы, а центральное ребро на П2 нарисовано только выше и ниже отверстия."}, {"phase": "Проекция П3", "title": "Достройка вида слева (П3)", "do": "Проводим постоянную прямую 45° и переносим размеры с П1 и П2 на П3. Ширина на П3 равна полным диаметрам описанных окружностей (2·R снизу и 2·r сверху), а внутри видны два боковых ребра на расстоянии ±R/2 и ±r/2 от оси. На самой оси симметрии П3 ребер нет.", "why": "Поскольку на вертикальную ось П3 не попадает ни одного ребра, позже мы сможем совместить половину вида и половину профильного разреза ровно по оси симметрии (без волнистой линии).", "check": "На П3 должно быть 4 вертикальных/наклонных ребра (2 крайних и 2 внутренних), а на центральной оси — только штрихпунктирная линия."}, {"phase": "Отверстие на П1", "title": "Выход отверстия K на виде сверху", "do": "Опускаем вертикальные линии связи от стенок отверстия K (x = ±w) на П1. Находим точки 1' (выход дна отверстия на переднем и заднем ребрах при x = 0) и 2' (выход на наклонных гранях пирамиды). Соединяем их — на передней и задней гранях усеченной пирамиды получаются симметричные угловатые вырезы («домики»). Внутри призмы стенки показываем штриховой.", "why": "Так как отверстие K перерезает переднее и заднее ребра усеченной пирамиды, его нижняя горизонтальная грань дает ломаную линию с переломом в точках 1' на оси Y.", "check": "Перелом в точке 1' находится строго на вертикальной оси П1, дальше к оси чем точки 2' (т.к. ребро выступает дальше грани)."}, {"phase": "Отверстие на П3", "title": "Проекция отверстия K на виде слева", "do": "Переносим горизонтальными линиями связи верхнюю и нижнюю границы отверстия K на П3. Показываем штриховыми линиями потолок (в призме) и дно (в пирамиде), а также наклонные/вертикальные линии выхода боковых стенок отверстия (точка 2'''), которые лежат ближе к оси, чем крайний очерк (точка 1''').", "why": "Крайний очерк П3 — это переднее и заднее ребра (x = 0), а боковые стенки отверстия (x = ±w) пересекают наклонные грани шестиугольника ближе к оси симметрии.", "check": "Точка 2''' лежит строго левее точки 1''' (ближе к оси). Это ключевой момент, за которым следит преподаватель."}, {"phase": "Горизонтальный разрез", "title": "Горизонтальный разрез А–А", "do": "Проводим секущую плоскость А–А на виде спереди внутри усеченной пирамиды (между дном отверстия и стыком с призмой — по самой широкой части отверстия). На месте вида сверху строим разрез А–А: шестиугольник сечения делится сквозным каналом на две симметричные заштрихованные половины. Ниже плоскости А–А видны контур нижнего основания, боковые ребра и перелом дна отверстия («домик»).", "why": "При взгляде сверху на нижнюю часть детали после разреза А–А мы видим и заштрихованное сечение пирамиды, и все видимые элементы, лежащие ниже секущей плоскости.", "check": "Обозначение А–А со стрелками вниз на П2 и надпись А–А над видом сверху. Заштрихованы только левая и правая половины сечения."}, {"phase": "Профильный разрез", "title": "Совмещение вида слева и профильного разреза", "do": "Ровно по вертикальной оси П3 совмещаем половину вида слева (слева, без штриховых) и половину профильного разреза (справа). В разрезе штрихуем верхнюю часть призмы над отверстием и нижнюю трапецию усеченной пирамиды под отверстием. Внутри открытого проема показываем видимую ломаную линию боковой стенки отверстия и видимый участок дальнего ребра.", "why": "На ось симметрии П3 ребро не попадает, поэтому границей вида и разреза по ГОСТ 2.305 служит сама ось симметрии. За плоскостью разреза в окне проема видны дальняя стенка отверстия и ребро.", "check": "Слева от оси нет штриховых линий. Справа заштрихованы только верх и низ, в пустоте показана линия выхода стенки x = +w."}, {"phase": "Ответ", "title": "Итоговый чертеж (Билет № 16)", "do": "Выполняем чистовую обводку по ГОСТ: видимые контуры — основной толстой, осевые — штрихпунктирной, штриховка — тонкой под 45° с шагом 2–3 мм. Проверяем обозначение А–А и соответствие всех линий связи.", "why": "Все три проекции согласованы, оба разреза (горизонтальный А–А и совмещенный профильный) построены строго по ГОСТ 2.305.", "check": "1) На П3 разделение ровно по оси; 2) В профильном разрезе виден отступ стенки отверстия от очерка; 3) На А–А видны нижнее основание и «домик» дна отверстия."}]}}}];
+
+const LEGENDS = {
+  A: [
+    ['#0f172a', 'Основной контур и штриховка 45°'],
+    ['#0284c7', 'Постоянная прямая 45° и точки'],
+    ['#94a3b8', 'Линии проекционной связи'],
+    ['#dc2626', 'Отверстие K и секущая плоскость А–А']
+  ],
+  B: [
+    ['#0284c7', 'Касательная t1'],
+    ['#d97706', 'Совмещенная t0 (П2 и П1)'],
+    ['#0f766e', 'Касательная t2 и плоскость T(t1∩t2)'],
+    ['#7c3aed', 'Нормаль n (n0 → S_n → A)']
+  ],
+  V: [
+    ['#475569', 'Вспомогательные плоскости / следы'],
+    ['#16a34a', 'Сферы / окружности сечения'],
+    ['#d97706', 'Граница перехода видимости'],
+    ['#dc2626', 'Ответ (сплошная — видима, штрих — невидима)']
+  ]
+};
+
+const state = {
+  ticketNum: null,
+  taskKey: null,
+  step: 0,
+  zoom: 1,
+  pan: { x: 0, y: 0 },
+  timer: null
+};
+
+function getTicket(num) {
+  return TICKETS.find(t => t.num === num) || null;
+}
+
+function renderVariantButtons() {
+  const wrap = document.getElementById('variantNums');
+  const label = '<span class="variants-label">Вариант:</span>';
+  wrap.innerHTML = label + TICKETS.map(t =>
+    `<button class="var-num ${state.ticketNum === t.num ? 'active' : ''}" onclick="selectTicket(${t.num})" title="Билет №${t.num} (${Object.keys(t.tasks).join(', ')})">${t.num}</button>`
+  ).join('');
+}
+
+function selectTicket(num) {
+  stopPlay();
+  state.ticketNum = num;
+  renderVariantButtons();
+
+  const ticket = getTicket(num);
+  const keys = Object.keys(ticket.tasks);
+  const subbar = document.getElementById('subbar');
+  subbar.classList.remove('hidden');
+
+  const tabsEl = document.getElementById('taskTabs');
+  tabsEl.innerHTML = keys.map(k =>
+    `<button class="tab-btn" id="tab-${k}" onclick="selectTask('${k}')">${ticket.tasks[k].short}</button>`
+  ).join('');
+
+  // Автоматически открываем первую доступную задачу (А, либо Б если А нет)
+  selectTask(keys[0]);
+}
+
+function selectTask(key) {
+  stopPlay();
+  state.taskKey = key;
+  const ticket = getTicket(state.ticketNum);
+  const task = ticket.tasks[key];
+
+  document.getElementById('emptyHint').style.display = 'none';
+  document.getElementById('mainArea').style.display = 'flex';
+
+  document.querySelectorAll('#taskTabs .tab-btn').forEach(b => {
+    b.classList.toggle('active', b.id === 'tab-' + key);
+  });
+
+  document.getElementById('taskBanner').innerHTML = `<b>${task.banner.split(':')[0]}:</b>${task.banner.slice(task.banner.indexOf(':') + 1)}`;
+  document.getElementById('svgStage').innerHTML = task.svg;
+
+  // Legend
+  document.getElementById('legendBar').innerHTML = LEGENDS[key].map(([col, txt]) =>
+    `<span class="leg-i"><span class="leg-sw" style="border-color:${col}"></span>${txt}</span>`
+  ).join('');
+
+  resetSheet();
+  state.step = 0;
+  renderStep();
+}
+
+function renderStep() {
+  const ticket = getTicket(state.ticketNum);
+  if (!ticket || !state.taskKey) return;
+  const task = ticket.tasks[state.taskKey];
+  const list = task.steps;
+  const cur = state.step;
+
+  const stage = document.getElementById('svgStage');
+  const svgEl = stage.querySelector('svg');
+  if (svgEl) svgEl.classList.toggle('show-all', cur === list.length - 1);
+  stage.querySelectorAll('svg > g[data-step]').forEach(g => {
+    const s = parseInt(g.getAttribute('data-step'), 10);
+    g.classList.remove('step-hidden', 'step-past', 'step-active');
+    if (s > cur) g.classList.add('step-hidden');
+    else if (s === cur) g.classList.add('step-active');
+    else g.classList.add('step-past');
+  });
+
+  document.getElementById('stepCounter').textContent = `Шаг ${cur} / ${list.length - 1}`;
+
+  document.getElementById('stepDots').innerHTML = list.map((it, idx) =>
+    `<div class="step-dot ${idx < cur ? 'done' : idx === cur ? 'active' : ''}" title="Шаг ${idx}: ${it.title}" onclick="goStep(${idx})"></div>`
+  ).join('');
+
+  const item = list[cur];
+  document.getElementById('sideBody').innerHTML = `
+    <div class="step-meta">
+      <span class="pill num">Шаг ${cur} из ${list.length - 1}</span>
+      <span class="pill phase">${item.phase}</span>
+    </div>
+    <h2 class="step-title">${item.title}</h2>
+    <div class="box do"><div class="box-h">Что чертим</div><p>${item.do}</p></div>
+    <div class="box why"><div class="box-h">Почему это работает</div><p>${item.why}</p></div>
+    <div class="box chk"><div class="box-h">Критерий №3 · Что проверить</div><p>${item.check}</p></div>
+    <div class="nav-footer">
+      <button class="btn" onclick="stepMove(-1)" ${cur === 0 ? 'disabled' : ''}>← Назад</button>
+      <button class="btn primary" onclick="stepMove(1)" ${cur === list.length - 1 ? 'disabled' : ''}>Дальше →</button>
+    </div>
+  `;
+
+  document.getElementById('stepList').innerHTML = list.map((it, idx) => `
+    <div class="step-item ${idx === cur ? 'active' : ''}" onclick="goStep(${idx})">
+      <span class="step-idx">${idx}</span>
+      <span>${it.title}</span>
+    </div>
+  `).join('');
+
+  // Сохраняем позицию в URL (#13A/2), чтобы можно было делиться ссылкой
+  const hashVal = `#${state.ticketNum}${state.taskKey}/${cur}`;
+  if (location.hash !== hashVal) {
+    history.replaceState(null, '', hashVal);
+  }
+}
+
+let hideAux = false;
+function toggleAux() {
+  hideAux = !hideAux;
+  document.getElementById('svgStage').classList.toggle('hide-aux', hideAux);
+  const btn = document.getElementById('auxBtn');
+  btn.classList.toggle('active-toggle', hideAux);
+  btn.textContent = hideAux ? 'Показать вспом.' : 'Скрыть вспом.';
+}
+
+function toggleFullscreen() {
+  const card = document.getElementById('sheetCard');
+  const isFs = card.classList.toggle('sheet-fullscreen');
+  const btn = document.getElementById('fsBtn');
+  btn.classList.toggle('active-toggle', isFs);
+  btn.textContent = isFs ? '✕' : '⛶';
+}
+
+function goStep(idx) {
+  const task = getTicket(state.ticketNum).tasks[state.taskKey];
+  state.step = Math.max(0, Math.min(task.steps.length - 1, idx));
+  renderStep();
+}
+function stepMove(delta) { goStep(state.step + delta); }
+function showAllSteps() {
+  stopPlay();
+  const task = getTicket(state.ticketNum).tasks[state.taskKey];
+  goStep(task.steps.length - 1);
+}
+function stopPlay() {
+  if (state.timer) {
+    clearInterval(state.timer);
+    state.timer = null;
+    const btn = document.getElementById('playBtn');
+    if (btn) btn.textContent = '▶ Авто';
+  }
+}
+function togglePlay() {
+  if (!state.taskKey) return;
+  if (state.timer) { stopPlay(); return; }
+  const task = getTicket(state.ticketNum).tasks[state.taskKey];
+  if (state.step >= task.steps.length - 1) state.step = 0;
+  renderStep();
+  document.getElementById('playBtn').textContent = '⏸ Стоп';
+  state.timer = setInterval(() => {
+    if (state.step >= task.steps.length - 1) { stopPlay(); return; }
+    state.step++;
+    renderStep();
+  }, 1850);
+}
+
+function applyTransform() {
+  document.getElementById('svgStage').style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`;
+}
+function zoomSheet(dz) {
+  state.zoom = Math.max(0.65, Math.min(2.8, state.zoom + dz));
+  applyTransform();
+}
+function resetSheet() {
+  state.zoom = 1; state.pan = { x: 0, y: 0 };
+  applyTransform();
+}
+
+const paper = document.getElementById('paper');
+let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+paper.addEventListener('pointerdown', e => {
+  drag = true; sx = e.clientX; sy = e.clientY; ox = state.pan.x; oy = state.pan.y;
+  paper.setPointerCapture(e.pointerId);
+});
+paper.addEventListener('pointermove', e => {
+  if (!drag) return;
+  state.pan.x = ox + (e.clientX - sx);
+  state.pan.y = oy + (e.clientY - sy);
+  applyTransform();
+});
+paper.addEventListener('pointerup', () => { drag = false; });
+paper.addEventListener('dblclick', () => {
+  if (Math.abs(state.zoom - 1.0) < 0.08) {
+    state.zoom = 1.65; state.pan = { x: 0, y: 0 }; applyTransform();
+  } else {
+    resetSheet();
+  }
+});
+paper.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomSheet(e.deltaY < 0 ? 0.1 : -0.1);
+}, { passive: false });
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const card = document.getElementById('sheetCard');
+    if (card && card.classList.contains('sheet-fullscreen')) toggleFullscreen();
+  }
+  if (!state.taskKey) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepMove(1); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); stepMove(-1); }
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+
+// Инициализация: кнопки цифр + восстановление из URL-хэша (#13A/2)
+renderVariantButtons();
+selectTicket(16);
+(function restoreFromHash() {
+  const m = location.hash.match(/^#(\d+)([ABV])(?:\/(\d+))?$/i);
+  if (!m) return;
+  const num = parseInt(m[1], 10);
+  const key = m[2].toUpperCase();
+  const st = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+  const t = getTicket(num);
+  if (t && t.tasks[key]) {
+    selectTicket(num);
+    selectTask(key);
+    goStep(st);
+  }
+})();
+</script>
+</body>
+</html>
