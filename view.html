@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<title>Инженерная графика · РК-3 · 3 вида и разрезы</title>
+<style>
+  :root {
+    --bg: #0f172a; --surf: #1e293b; --surf2: #273549; --ink: #f1f5f9;
+    --mut: #94a3b8; --line: #334155; --acc: #3b82f6; --acc2: #60a5fa;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9; --surf: #ffffff; --surf2: #f8fafc; --ink: #0f172a;
+    --mut: #64748b; --line: #cbd5e1; --acc: #2563eb; --acc2: #1d4ed8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+    padding: 10px; min-height: 100vh;
+  }
+  .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .topbar {
+    background: var(--surf); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    background: var(--acc); color: #fff; font-weight: 800; font-size: 13px;
+    padding: 5px 9px; border-radius: 8px;
+  }
+  h1 { font-size: 15px; font-weight: 700; }
+  .sub { font-size: 12px; color: var(--mut); }
+  .btn {
+    background: var(--surf2); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 9px; padding: 7px 11px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .12s; touch-action: manipulation;
+  }
+  .btn:hover { border-color: var(--acc2); }
+  .btn.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .btn.active-toggle { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .workspace { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; align-items: start; }
+  @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surf); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden;
+  }
+  .sheet-head {
+    padding: 8px 10px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  }
+  .nav-g { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .counter { font-size: 13px; font-weight: 700; min-width: 68px; text-align: center; }
+  .dots { display: flex; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .dot {
+    flex: 1; height: 5px; border-radius: 3px; background: var(--line); cursor: pointer;
+  }
+  .dot.done { background: var(--acc); opacity: .55; }
+  .dot.active { background: #ef4444; }
+  .paper-wrap { background: #ffffff; overflow: hidden; position: relative; }
+  .paper { width: 100%; touch-action: none; cursor: grab; display: flex; justify-content: center; }
+  .paper:active { cursor: grabbing; }
+  .svg-stage { width: 100%; transform-origin: center center; transition: transform .08s ease-out; }
+  .svg-stage svg { width: 100%; height: auto; display: block; }
+  .legend {
+    padding: 7px 10px; border-top: 1px solid var(--line);
+    display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--mut);
+  }
+  .leg-i { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-sw { width: 14px; height: 0; border-top: 2.5px solid; }
+  .side-body { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 99px; background: var(--surf2); color: var(--acc2); border: 1px solid var(--line);
+  }
+  .step-title { font-size: 16px; font-weight: 700; }
+  .box {
+    background: var(--surf2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+    font-size: 13px;
+  }
+  .box-h { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--acc2); margin-bottom: 3px; }
+  .box.chk .box-h { color: #f59e0b; }
+  .step-list { border-top: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .step-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;
+    font-size: 12.5px; cursor: pointer; color: var(--mut);
+  }
+  .step-item.active { background: var(--surf2); color: var(--ink); font-weight: 600; }
+  .step-idx {
+    width: 20px; height: 20px; border-radius: 6px; background: var(--line); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+  .step-item.active .step-idx { background: var(--acc); color: #fff; }
+  /* SVG ГОСТ стили */
+  svg g[data-step].step-hidden { display: none; }
+  svg g[data-step].step-past { opacity: .88; }
+  svg g[data-step].step-active { opacity: 1; }
+  svg.show-all g[data-step] { display: inline !important; opacity: 1 !important; }
+  .vis-main   { stroke: #0f172a; stroke-width: 2.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .vis-thin   { stroke: #64748b; stroke-width: 0.9; fill: none; }
+  .vis-dash   { stroke: #334155; stroke-width: 1.25; stroke-dasharray: 6 3.5; fill: none; }
+  .vis-axis   { stroke: #475569; stroke-width: 0.95; stroke-dasharray: 16 3.5 2.5 3.5; fill: none; }
+  .vis-link   { stroke: #94a3b8; stroke-width: 0.75; stroke-dasharray: 3 3; fill: none; }
+  .vis-const  { stroke: #0284c7; stroke-width: 1.05; stroke-dasharray: 8 4; fill: none; }
+  .cut-line   { stroke: #dc2626; stroke-width: 2.8; fill: none; stroke-linecap: square; }
+  .cut-arrow  { stroke: #dc2626; stroke-width: 1.5; fill: #dc2626; }
+  .cut-lbl    { font-family: -apple-system, sans-serif; font-size: 16px; font-weight: 800; fill: #dc2626; }
+  .wave-break { stroke: #0f172a; stroke-width: 1.25; fill: none; stroke-linecap: round; }
+  .hole-hi    { stroke: #dc2626; stroke-width: 2.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .hole-dash  { stroke: #dc2626; stroke-width: 1.35; stroke-dasharray: 6 3.5; fill: none; }
+  .hatch-poly { fill: url(#gostHatch); stroke: #0f172a; stroke-width: 2.1; stroke-linejoin: round; }
+  .hatch-bg   { fill: #ffffff; stroke: none; }
+  .pt-lbl     { font-family: -apple-system, sans-serif; font-size: 12.5px; font-weight: 700; fill: #0284c7; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }
+  .delta-line { stroke: #7c3aed; stroke-width: 1.25; fill: none; }
+  .delta-lbl  { font-family: -apple-system, sans-serif; font-size: 12px; font-weight: 800; fill: #7c3aed; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }
+  .svg-stage.hide-aux .vis-link,
+  .svg-stage.hide-aux .vis-const,
+  .svg-stage.hide-aux .delta-line,
+  .svg-stage.hide-aux .delta-lbl,
+  .svg-stage.hide-aux .pt-lbl { opacity: 0 !important; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="badge">РК3</div>
+      <div>
+        <h1 id="pageTitle">Инженерная графика · РК-3</h1>
+        <div class="sub" id="pageSub">Три вида + половинки горизонтального и профильного разрезов по ГОСТ 2.305</div>
+      </div>
+    </div>
+    <button class="btn" id="themeBtn">Светлая / Темная</button>
+  </header>
+
+  <div class="workspace">
+    <div class="card">
+      <div class="sheet-head">
+        <div class="nav-g">
+          <button class="btn" onclick="stepMove(-1)">← Назад</button>
+          <span class="counter" id="stepCounter"></span>
+          <button class="btn primary" onclick="stepMove(1)">Дальше →</button>
+        </div>
+        <div class="nav-g">
+          <button class="btn" id="auxBtn" onclick="toggleAux()">Скрыть вспом.</button>
+          <button class="btn" onclick="showAllSteps()">Весь чертеж</button>
+          <button class="btn" onclick="zoomSheet(0.15)">+</button>
+          <button class="btn" onclick="zoomSheet(-0.15)">−</button>
+          <button class="btn" onclick="resetSheet()">100%</button>
+        </div>
+      </div>
+      <div class="dots" id="stepDots"></div>
+      <div class="paper-wrap">
+        <div class="paper" id="paper">
+          <div class="svg-stage" id="svgStage"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg-i"><span class="leg-sw" style="border-color:#0f172a"></span>Контур и штриховка 45°</span>
+        <span class="leg-i"><span class="leg-sw" style="border-color:#dc2626"></span>Отверстие K и разрез А–А</span>
+        <span class="leg-i"><span class="leg-sw" style="border-color:#7c3aed"></span>Перенос ΔY / ΔZ</span>
+        <span class="leg-i"><span class="leg-sw" style="border-color:#0284c7"></span>Точки 1–4 и прямая 45°</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="side-body" id="sideBody"></div>
+      <div class="step-list" id="stepList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Параметрический 3D-движок РК-3 (Инженерная графика, кафедра РК1)
+// Параметры URL:
+//   title  — заголовок (например "Билет № 16")
+//   bot    — нижнее тело: prism4d | prism6x | prism6y | pyr6x | pyr6y | tpyr6x | tpyr6y | cyl | cone | tcone | sphere
+//   top    — верхнее тело: none | prism4d | prism6x | prism6y | pyr6x | pyr6y | cyl | cone
+//   rb     — радиус нижнего основания (по умолч. 88)
+//   rt     — радиус верхнего/стыкового основания (по умолч. 54, если top!=none)
+//   h1     — высота нижней части (по умолч. 85)
+//   h2     — высота верхней части (по умолч. 80, 0 если top=none)
+//   hole   — форма отверстия K: rect | trap | house
+//   w      — полуширина отверстия K внизу (по умолч. 24)
+//   wt     — полуширина отверстия K вверху (для trap, по умолч. = w)
+//   zb     — высота дна отверстия K (по умолч. 28)
+//   zt     — высота верха отверстия K (по умолч. 122)
+//   zm     — высота перелома (для house, по умолч. = h1)
+
+const Q = new URLSearchParams(location.search);
+const SQ3 = Math.sqrt(3);
+const NAMES = {
+  none: "", prism4d: "4-уг. призма (ромб)", prism6x: "6-уг. призма (вершины по X)",
+  prism6y: "6-уг. призма (вершины по Y)", pyr6x: "6-уг. пирамида (вершины по X)",
+  pyr6y: "6-уг. пирамида (вершины по Y)", tpyr6x: "усеч. 6-уг. пирамида (по X)",
+  tpyr6y: "усеч. 6-уг. пирамида (по Y)", cyl: "цилиндр", cone: "конус",
+  tcone: "усеч. конус", sphere: "шар / сферический пояс"
+};
+
+const cfg = {
+  title: Q.get("title") || "Инженерная графика · РК-3",
+  bot: Q.get("bot") || "tpyr6y",
+  top: Q.get("top") || "prism6y",
+  rb: +(Q.get("rb") || 88),
+  rt: +(Q.get("rt") || 54),
+  h1: +(Q.get("h1") || 86),
+  h2: Q.get("top") === "none" ? 0 : +(Q.get("h2") || 82),
+  hole: Q.get("hole") || "rect",
+  w: +(Q.get("w") || 24),
+  wt: +(Q.get("wt") || Q.get("w") || 24),
+  zb: +(Q.get("zb") || 28),
+  zt: +(Q.get("zt") || 124),
+  zm: +(Q.get("zm") || Q.get("h1") || 86)
+};
+if (cfg.top === "none") { cfg.h2 = 0; cfg.rt = cfg.rb; }
+const Ht = cfg.h1 + cfg.h2;
+
+document.getElementById("pageTitle").textContent = cfg.title;
+const descParts = [NAMES[cfg.bot], cfg.top !== "none" ? NAMES[cfg.top] : ""].filter(Boolean).join(" + ");
+document.getElementById("pageSub").textContent = `${descParts} · отверстие K · 3 вида и половинки разрезов по ГОСТ 2.305`;
+
+// --- Геометрия сечения тела на высоте z ---
+function shapeAt(z) {
+  const inTop = (cfg.top !== "none" && z > cfg.h1 + 1e-6);
+  const kind = inTop ? cfg.top : cfg.bot;
+  let r = cfg.rb;
+  if (!inTop) {
+    if (kind === "tpyr6x" || kind === "tpyr6y" || kind === "tcone") {
+      r = cfg.rb + (cfg.rt - cfg.rb) * (z / cfg.h1);
+    } else if (kind === "pyr6x" || kind === "pyr6y" || kind === "cone") {
+      r = cfg.rb * Math.max(0, 1 - z / cfg.h1);
+    } else if (kind === "sphere") {
+      // Шар с центром на z = h1/2 (или радиуса rb, обрезанный сверху на h1)
+      const zc = cfg.top === "none" ? cfg.h1 / 2 : cfg.h1 * 0.45;
+      const R = cfg.rb;
+      const dz = z - zc;
+      r = Math.sqrt(Math.max(0, R * R - dz * dz));
+    } else {
+      r = cfg.rb;
+    }
+  } else {
+    const zLoc = z - cfg.h1;
+    if (kind === "pyr6x" || kind === "pyr6y" || kind === "cone") {
+      r = cfg.rt * Math.max(0, 1 - zLoc / cfg.h2);
+    } else {
+      r = cfg.rt;
+    }
+  }
+  return { kind, r };
+}
+
+// Полуширина по X на высоте z (очерк П2)
+function xMaxAt(z) {
+  const { kind, r } = shapeAt(z);
+  if (kind.endsWith("6y")) return r * SQ3 / 2;
+  return r;
+}
+
+// Полуглубина по Y на высоте z при заданном x >= 0 (выход на поверхность!)
+function yAt(z, x) {
+  const { kind, r } = shapeAt(z);
+  const ax = Math.abs(x);
+  if (r <= 1e-6) return 0;
+  if (kind === "prism4d") {
+    return Math.max(0, r - ax);
+  }
+  if (kind.endsWith("6x")) {
+    if (ax <= r / 2) return r * SQ3 / 2;
+    return Math.max(0, (r - ax) * SQ3);
+  }
+  if (kind.endsWith("6y")) {
+    const xm = r * SQ3 / 2;
+    if (ax >= xm) return 0;
+    return Math.max(0, r - ax / SQ3);
+  }
+  // cyl, cone, tcone, sphere
+  return Math.sqrt(Math.max(0, r * r - ax * ax));
+}
+
+// Есть ли внешнее ребро на вертикальной оси П3 (y = 0)?
+function hasOuterEdgeOnP3Axis() {
+  const check = (k) => k === "prism4d" || k.endsWith("6x");
+  return check(cfg.bot) || (cfg.top !== "none" && check(cfg.top));
+}
+
+// Есть ли внешнее ребро на вертикальной оси П2 (x = 0)?
+function hasOuterEdgeOnP2Axis(kind) {
+  return kind === "prism4d" || kind.endsWith("6y");
+}
+
+// Полуширина отверстия K на высоте z
+function holeWAt(z) {
+  if (z < cfg.zb - 1e-6 || z > cfg.zt + 1e-6) return 0;
+  if (cfg.hole === "rect") return cfg.w;
+  if (cfg.hole === "trap") {
+    const t = (z - cfg.zb) / Math.max(1, cfg.zt - cfg.zb);
+    return cfg.w + (cfg.wt - cfg.w) * t;
+  }
+  if (cfg.hole === "house") {
+    if (z <= cfg.zm) return cfg.w;
+    return cfg.w * Math.max(0, (cfg.zt - z) / Math.max(1, cfg.zt - cfg.zm));
+  }
+  return cfg.w;
+}
+
+// Уровень секущей плоскости А-А по правилу Матвея
+const zCut = (cfg.hole === "house") ? cfg.zm : (cfg.hole === "trap" && cfg.wt > cfg.w ? cfg.zt : cfg.zb);
+
+// --- SVG хелперы ---
+const x0 = 210, yb = 250, yc1 = 418, xc3 = 548, shift = xc3 - yc1;
+const P2 = (x, z) => [x0 + x, yb - z];
+const P1 = (x, y) => [x0 + x, yc1 + y];
+const P3 = (y, z) => [xc3 + y, yb - z];
+const f1 = (v) => v.toFixed(1);
+const L = (a, b, cls = "vis-main") => `<line class="${cls}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
+const PL = (pts, cls = "vis-main") => `<polyline class="${cls}" points="${pts.map(p => f1(p[0])+","+f1(p[1])).join(" ")}"/>`;
+const PG = (pts, cls = "vis-main") => `<polygon class="${cls}" points="${pts.map(p => f1(p[0])+","+f1(p[1])).join(" ")}"/>`;
+const C = (cx, cy, r, cls = "vis-thin") => `<circle class="${cls}" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/>`;
+const D = (p, r = 2.6, fill = "#dc2626") => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${fill}"/>`;
+const T = (x, y, s, cls = "pt-lbl", anc = "start") => `<text class="${cls}" x="${f1(x)}" y="${f1(y)}" text-anchor="${anc}">${s}</text>`;
+
+function deltaV(x, y1, y2, lbl, dx = 6) {
+  return L([x, y1], [x, y2], "delta-line") + L([x-4, y1], [x+4, y1], "delta-line") + L([x-4, y2], [x+4, y2], "delta-line") +
+    T(x + dx, (y1 + y2) / 2 + 4, lbl, "delta-lbl", dx >= 0 ? "start" : "end");
+}
+function deltaH(x1, x2, y, lbl, dy = -6) {
+  return L([x1, y], [x2, y], "delta-line") + L([x1, y-4], [x1, y+4], "delta-line") + L([x2, y-4], [x2, y+4], "delta-line") +
+    T((x1 + x2) / 2, y + dy, lbl, "delta-lbl", "middle");
+}
+function cutPlaneH(xL, xR, y, lbl = "А") {
+  let s = L([xL - 22, y], [xL - 4, y], "cut-line") + L([xR + 4, y], [xR + 22, y], "cut-line");
+  for (const ax of [xL - 14, xR + 14]) {
+    s += L([ax, y - 20], [ax, y - 2], "cut-arrow");
+    s += `<polygon class="cut-arrow" points="${f1(ax)},${f1(y-1)} ${f1(ax-3.5)},${f1(y-10)} ${f1(ax+3.5)},${f1(y-10)}"/>`;
+  }
+  s += T(xL - 24, y - 10, lbl, "cut-lbl", "end") + T(xR + 24, y - 10, lbl, "cut-lbl", "start");
+  return s;
+}
+function wavyV(x, y1, y2, amp = 3.0, waves = 5) {
+  let d = `M ${f1(x)} ${f1(y1)}`;
+  const dy = (y2 - y1) / waves;
+  for (let i = 0; i < waves; i++) {
+    const ym = y1 + (i + 0.5) * dy, ye = y1 + (i + 1) * dy, sg = i % 2 === 0 ? amp : -amp;
+    d += ` Q ${f1(x + sg)} ${f1(ym)} ${f1(x)} ${f1(ye)}`;
+  }
+  return `<path class="wave-break" d="${d}"/>`;
+}
+
+// Профиль контура на П2 или П3 сэмплированием (работает и для прямых, и для сферы/конуса!)
+function sampleSide(fn, z1, z2, n = 28) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const z = z1 + (z2 - z1) * (i / n);
+    pts.push(fn(z));
+  }
+  return pts;
+}
+
+// Полигон горизонтального сечения на высоте z (правая или левая половина, x >= 0 или x <= 0)
+function hexOrCircleHalf(kind, r, sideSign, xStart = 0) {
+  const pts = [];
+  if (kind === "prism4d") {
+    const y0 = Math.max(0, r - xStart);
+    pts.push(P1(sideSign * xStart, -y0), P1(sideSign * r, 0), P1(sideSign * xStart, y0));
+  } else if (kind.endsWith("6x")) {
+    const ym = r * SQ3 / 2;
+    const y0 = yAt(cfg.h1 * 0.01, xStart); // не используем z, считаем напрямую:
+    const ys = xStart <= r / 2 ? ym : Math.max(0, (r - xStart) * SQ3);
+    pts.push(P1(sideSign * xStart, -ys));
+    if (xStart < r / 2) pts.push(P1(sideSign * r / 2, -ym));
+    pts.push(P1(sideSign * r, 0));
+    if (xStart < r / 2) pts.push(P1(sideSign * r / 2, ym));
+    pts.push(P1(sideSign * xStart, ys));
+  } else if (kind.endsWith("6y")) {
+    const xm = r * SQ3 / 2;
+    const ys = Math.max(0, r - xStart / SQ3);
+    pts.push(P1(sideSign * xStart, -ys), P1(sideSign * xm, -r / 2), P1(sideSign * xm, r / 2), P1(sideSign * xStart, ys));
+  } else {
+    // окружность радиуса r от xStart до r
+    const n = 28;
+    const aMax = Math.acos(Math.min(1, xStart / Math.max(1e-6, r)));
+    for (let i = 0; i <= n; i++) {
+      const a = -aMax + 2 * aMax * (i / n);
+      pts.push(P1(sideSign * r * Math.cos(a), r * Math.sin(a)));
+    }
+  }
+  return pts;
+}
+
+function buildDrawing() {
+  const Rmax = Math.max(cfg.rb, cfg.rt);
+  const ymBot = yAt(0, 0), ymTop = yAt(cfg.h1 + 0.01, 0);
+  const xb0 = xMaxAt(0), xt0 = cfg.top !== "none" ? xMaxAt(cfg.h1 + 0.01) : xMaxAt(cfg.h1 - 0.01);
+  const edgeP3 = hasOuterEdgeOnP3Axis();
+  const dxW = edgeP3 ? 9.5 : 0;
+
+  // --- ШАГ 0: Точное условие (П2 и П1) ---
+  let g0 = "";
+  g0 += L([x0, yb - Ht - 20], [x0, yb + 18], "vis-axis");
+  g0 += L([x0, yc1 - Rmax - 18], [x0, yc1 + Rmax + 18], "vis-axis");
+  g0 += L([x0 - Rmax - 18, yc1], [x0 + Rmax + 18, yc1], "vis-axis");
+
+  // П2: нижняя часть
+  const p2L1 = sampleSide(z => P2(-xMaxAt(z), z), 0, cfg.h1);
+  const p2R1 = sampleSide(z => P2(xMaxAt(z), z), cfg.h1, 0);
+  g0 += PL([...p2L1, ...p2R1, P2(-xMaxAt(0), 0)], "vis-main");
+  // П2: верхняя часть
+  if (cfg.top !== "none") {
+    const p2L2 = sampleSide(z => P2(-xMaxAt(z), z), cfg.h1 + 0.01, Ht);
+    const p2R2 = sampleSide(z => P2(xMaxAt(z), z), Ht, cfg.h1 + 0.01);
+    g0 += PL([...p2L2, ...p2R2], "vis-main");
+    // Линия стыка ПРЕРЫВАЕТСЯ внутри отверстия K!
+    const wH1 = holeWAt(cfg.h1);
+    const xSt = Math.max(xMaxAt(cfg.h1 - 0.01), xMaxAt(cfg.h1 + 0.01));
+    if (wH1 > 0) {
+      g0 += L(P2(-xSt, cfg.h1), P2(-wH1, cfg.h1), "vis-main");
+      g0 += L(P2(wH1, cfg.h1), P2(xSt, cfg.h1), "vis-main");
+    } else {
+      g0 += L(P2(-xSt, cfg.h1), P2(xSt, cfg.h1), "vis-main");
+    }
+  }
+  // Внутренние ребра на П2 (прерываются внутри K!)
+  const drawP2Edges = (kind, zA, zB, rA, rB) => {
+    if (hasOuterEdgeOnP2Axis(kind)) {
+      if (zA < cfg.zb) g0 += L(P2(0, zA), P2(0, Math.min(zB, cfg.zb)), "vis-main");
+      if (zB > cfg.zt) g0 += L(P2(0, Math.max(zA, cfg.zt)), P2(0, zB), "vis-main");
+    }
+    if (kind.endsWith("6x")) {
+      for (const s of [-1, 1]) {
+        g0 += L(P2(s * rA / 2, zA), P2(s * rB / 2, zB), "vis-main");
+      }
+    }
+  };
+  drawP2Edges(cfg.bot, 0, cfg.h1, cfg.rb, (cfg.bot.startsWith("pyr") ? 0 : (cfg.bot.startsWith("t") ? cfg.rt : cfg.rb)));
+  if (cfg.top !== "none") {
+    drawP2Edges(cfg.top, cfg.h1, Ht, cfg.rt, (cfg.top.startsWith("pyr") ? 0 : cfg.rt));
+  }
+
+  // Контур отверстия K на П2
+  let holePoly = [];
+  if (cfg.hole === "rect") {
+    holePoly = [P2(-cfg.w, cfg.zb), P2(cfg.w, cfg.zb), P2(cfg.w, cfg.zt), P2(-cfg.w, cfg.zt)];
+  } else if (cfg.hole === "trap") {
+    holePoly = [P2(-cfg.w, cfg.zb), P2(cfg.w, cfg.zb), P2(cfg.wt, cfg.zt), P2(-cfg.wt, cfg.zt)];
+  } else {
+    holePoly = [P2(-cfg.w, cfg.zb), P2(cfg.w, cfg.zb), P2(cfg.w, cfg.zm), P2(0, cfg.zt), P2(-cfg.w, cfg.zm)];
+  }
+  g0 += PG(holePoly, "vis-main");
+  // Выноска K
+  const wkMid = holeWAt((cfg.zb + cfg.zt) / 2);
+  g0 += PL([P2(-wkMid, (cfg.zb + cfg.zt) / 2 + 8), P2(-wkMid - 52, cfg.zt + 18), P2(-wkMid - 82, cfg.zt + 18)], "vis-thin");
+  g0 += D(P2(-wkMid, (cfg.zb + cfg.zt) / 2 + 8), 2.4, "#0f172a");
+  g0 += T(x0 - wkMid - 76, yb - (cfg.zt + 22), "K", "pt-lbl", "start");
+
+  // П1: исходный вид сверху
+  const drawP1Shape = (kind, r, cls = "vis-main") => {
+    if (kind === "prism4d" || kind.endsWith("6x") || kind.endsWith("6y")) {
+      g0 += C(x0, yc1, r, "vis-thin");
+    }
+    const rPts = hexOrCircleHalf(kind, r, 1, 0);
+    const lPts = hexOrCircleHalf(kind, r, -1, 0).reverse();
+    g0 += PG([...rPts, ...lPts], cls);
+    if (kind.startsWith("pyr")) {
+      for (const p of [...rPts, ...lPts]) g0 += L([x0, yc1], p, cls);
+    }
+  };
+  drawP1Shape(cfg.bot, cfg.rb);
+  if (cfg.top !== "none" && Math.abs(cfg.rt - cfg.rb) > 1) {
+    drawP1Shape(cfg.top, cfg.rt);
+    if (cfg.bot.startsWith("tpyr")) {
+      const bR = hexOrCircleHalf(cfg.bot, cfg.rb, 1, 0), tR = hexOrCircleHalf(cfg.top, cfg.rt, 1, 0);
+      const bL = hexOrCircleHalf(cfg.bot, cfg.rb, -1, 0), tL = hexOrCircleHalf(cfg.top, cfg.rt, -1, 0);
+      for (let i = 0; i < Math.min(bR.length, tR.length); i++) g0 += L(bR[i], tR[i], "vis-main");
+      for (let i = 0; i < Math.min(bL.length, tL.length); i++) g0 += L(bL[i], tL[i], "vis-main");
+    }
+  } else if (cfg.top !== "none" && cfg.top.startsWith("pyr")) {
+    drawP1Shape(cfg.top, cfg.rt);
+  }
+
+  // --- ШАГ 1: Достройка П3 + ΔY₁, ΔY₂, ΔZ₁ ---
+  let g1 = "";
+  const ycTop = yc1 - Rmax - 16, ycBot = yc1 + Rmax + 12;
+  g1 += L([ycTop + shift, ycTop], [ycBot + shift, ycBot], "vis-const");
+  g1 += T(ycBot + shift + 8, ycBot, "45°", "pt-lbl", "start");
+  g1 += L([xc3, yb - Ht - 20], [xc3, yb + 18], "vis-axis");
+  g1 += L(P2(xb0, 0), P3(-ymBot, 0), "vis-link");
+  g1 += L(P2(xt0, cfg.h1), P3(-yAt(cfg.h1 - 0.01, 0), cfg.h1), "vis-link");
+  if (cfg.top !== "none") g1 += L(P2(0, Ht), P3(0, Ht), "vis-link");
+  // Внешний контур П3
+  const p3L1 = sampleSide(z => P3(-yAt(z, 0), z), 0, cfg.h1);
+  const p3R1 = sampleSide(z => P3(yAt(z, 0), z), cfg.h1, 0);
+  g1 += PL([...p3L1, ...p3R1, P3(-yAt(0, 0), 0)], "vis-main");
+  if (cfg.top !== "none") {
+    const p3L2 = sampleSide(z => P3(-yAt(z, 0), z), cfg.h1 + 0.01, Ht);
+    const p3R2 = sampleSide(z => P3(yAt(z, 0), z), Ht, cfg.h1 + 0.01);
+    g1 += PL([...p3L2, ...p3R2], "vis-main");
+    const ySt = Math.max(yAt(cfg.h1 - 0.01, 0), yAt(cfg.h1 + 0.01, 0));
+    g1 += L(P3(-ySt, cfg.h1), P3(ySt, cfg.h1), "vis-main");
+  }
+  if (edgeP3) g1 += L(P3(0, 0), P3(0, Ht), "vis-main");
+  // ΔY₁, ΔY₂, ΔZ₁
+  g1 += deltaV(x0 - Rmax - 12, yc1, yc1 + ymBot, "ΔY₁", -6);
+  g1 += deltaH(xc3, xc3 + ymBot, yb + 18, "ΔY₁", 14);
+  if (cfg.top !== "none" && Math.abs(ymTop - ymBot) > 4) {
+    g1 += deltaV(x0 - Rmax - 28, yc1, yc1 + ymTop, "ΔY₂", -6);
+    g1 += deltaH(xc3, xc3 + ymTop, yb - Ht - 12, "ΔY₂", -6);
+  }
+  g1 += deltaV(x0 - xb0 - 14, yb - cfg.h1, yb, "ΔZ₁", -6);
+  g1 += deltaV(xc3 + ymBot + 14, yb - cfg.h1, yb, "ΔZ₁", 6);
+
+  // --- ШАГ 2: Отверстие K на П1 (точки 1, 2, 3, 4) ---
+  let g2 = "";
+  const wBot = holeWAt(cfg.zb), wTop = holeWAt(cfg.zt);
+  const y1 = yAt(cfg.zt, wTop), y2 = yAt(cfg.zb, wBot), y3 = yAt(cfg.zt, 0), y4 = yAt(cfg.zb, 0);
+  g2 += L(P2(-wBot, cfg.zb), P1(-wBot, y2), "vis-link");
+  g2 += L(P2(wBot, cfg.zb), P1(wBot, y2), "vis-link");
+  // Точки 1, 2, 3, 4 на П2 и П1
+  g2 += D(P2(-wTop, cfg.zt)) + T(x0 - wTop - 12, yb - cfg.zt - 2, "1", "pt-lbl");
+  g2 += D(P2(-wBot, cfg.zb)) + T(x0 - wBot - 12, yb - cfg.zb + 10, "2", "pt-lbl");
+  g2 += D(P2(0, cfg.zt)) + T(x0 + 5, yb - cfg.zt - 2, "3", "pt-lbl");
+  g2 += D(P2(0, cfg.zb)) + T(x0 + 5, yb - cfg.zb + 12, "4", "pt-lbl");
+  g2 += D(P1(-wBot, y2)) + T(x0 - wBot - 14, yc1 + y2 + 10, "2", "pt-lbl");
+  g2 += D(P1(0, y4)) + T(x0 + 6, yc1 + y4 + 12, "4", "pt-lbl");
+  // Выход отверстия на П1 (сэмплируем стенку по z от zb до zt)
+  const wallP1_pos = sampleSide(z => P1(-holeWAt(z), yAt(z, holeWAt(z))), cfg.zb, cfg.zt, 20);
+  const wallP1_neg = sampleSide(z => P1(-holeWAt(z), -yAt(z, holeWAt(z))), cfg.zb, cfg.zt, 20);
+  g2 += PL(wallP1_pos, "hole-hi") + PL(wallP1_neg, "hole-hi");
+  g2 += L(P1(-wBot, -Math.min(y1, y2)), P1(-wBot, Math.min(y1, y2)), "hole-dash");
+  g2 += L(P1(-wBot, y2), P1(0, y4), "hole-hi") + L(P1(-wBot, -y2), P1(0, -y4), "hole-hi");
+
+  // --- ШАГ 3: Отверстие K на П3 + ΔY₃, ΔZ₂ ---
+  let g3 = "";
+  g3 += L(P2(wTop, cfg.zt), P3(y3, cfg.zt), "vis-link");
+  g3 += L(P2(wBot, cfg.zb), P3(y4, cfg.zb), "vis-link");
+  const cutCurveR = sampleSide(z => P3(yAt(z, holeWAt(z)), z), cfg.zb, cfg.zt, 28);
+  const cutCurveL = sampleSide(z => P3(-yAt(z, holeWAt(z)), z), cfg.zb, cfg.zt, 28);
+  g3 += PL([P3(y4, cfg.zb), ...cutCurveR, P3(y3, cfg.zt)], "hole-hi");
+  g3 += PL([P3(-y4, cfg.zb), ...cutCurveL, P3(-y3, cfg.zt)], "hole-hi");
+  g3 += D(P3(y3, cfg.zt)) + T(xc3 + y3 + 6, yb - cfg.zt - 2, "3", "pt-lbl");
+  g3 += D(P3(y4, cfg.zb)) + T(xc3 + y4 + 6, yb - cfg.zb + 4, "4", "pt-lbl");
+  g3 += D(P3(y2, cfg.zb)) + T(xc3 + y2 - 6, yb - cfg.zb + 14, "2", "pt-lbl");
+  g3 += deltaV(x0 - wBot, yc1, yc1 + y2, "ΔY₃", -6);
+  g3 += deltaH(xc3, xc3 + y2, yb - cfg.zb - 10, "ΔY₃", -5);
+  g3 += deltaV(x0 + xb0 + 10, yb - cfg.zb, yb, "ΔZ₂", 6);
+  g3 += deltaV(xc3 + ymBot + 28, yb - cfg.zb, yb, "ΔZ₂", 6);
+
+  // --- ШАГ 4: Половина горизонтального разреза А–А (СЛЕВА вид сверху, СПРАВА разрез А–А!) ---
+  let g4 = "";
+  const xCutEdge = Math.max(xb0, xt0);
+  g4 += cutPlaneH(x0 - xCutEdge, x0 + xCutEdge, yb - zCut, "А");
+  g4 += `<rect class="hatch-bg" x="${f1(x0 - Rmax - 22)}" y="${f1(yc1 - Rmax - 22)}" width="${f1(2*Rmax + 44)}" height="${f1(2*Rmax + 44)}"/>`;
+  g4 += T(x0, yc1 - Rmax - 8, "А–А", "cut-lbl", "middle");
+  g4 += L([x0, yc1 - Rmax - 4], [x0, yc1 + Rmax + 16], "vis-axis");
+  g4 += L([x0 - Rmax - 18, yc1], [x0 + Rmax + 18, yc1], "vis-axis");
+
+  // ЛЕВАЯ ПОЛОВИНА П1 (вид сверху)
+  const leftBot = hexOrCircleHalf(cfg.bot, cfg.rb, -1, 0);
+  g4 += PL(leftBot, "vis-main");
+  if (cfg.top !== "none" && Math.abs(cfg.rt - cfg.rb) > 1) {
+    const leftTop = hexOrCircleHalf(cfg.top, cfg.rt, -1, 0);
+    g4 += PL(leftTop, "vis-main");
+    if (cfg.bot.startsWith("tpyr")) {
+      for (let i = 0; i < Math.min(leftBot.length, leftTop.length); i++) g4 += L(leftBot[i], leftTop[i], "vis-main");
+    }
+  }
+  // Выход отверстия на левой половине П1 + штриховая 1≡2
+  g4 += PL(wallP1_pos, "vis-main") + PL(wallP1_neg, "vis-main");
+  g4 += L(P1(-wBot, y2), P1(0, y4), "vis-main") + L(P1(-wBot, -y2), P1(0, -y4), "vis-main");
+  g4 += L(P1(-wBot, -Math.min(y1, y2)), P1(-wBot, Math.min(y1, y2)), "vis-dash");
+
+  // ПРАВАЯ ПОЛОВИНА П1 (половина разреза А–А на уровне zCut!)
+  const rightBot = hexOrCircleHalf(cfg.bot, cfg.rb, 1, 0);
+  g4 += PL(rightBot, "vis-main");
+  const secShape = shapeAt(zCut);
+  const wCut = holeWAt(zCut);
+  const rightHatch = hexOrCircleHalf(secShape.kind, secShape.r, 1, wCut);
+  g4 += PG(rightHatch, "hatch-poly");
+  // Дно отверстия в окне проема (от x=0 до x=wCut)
+  const yCutW = yAt(zCut, wCut), yCut0 = yAt(zCut, 0);
+  g4 += L(P1(0, yCut0), P1(wCut, yCutW), "vis-main");
+  g4 += L(P1(0, -yCut0), P1(wCut, -yCutW), "vis-main");
+
+  // --- ШАГ 5: Половина профильного разреза (СЛЕВА вид с реальным вырезом очерка, СПРАВА разрез!) ---
+  let g5 = "";
+  g5 += `<rect class="hatch-bg" x="${f1(xc3 - ymBot - 16)}" y="${f1(yb - Ht - 18)}" width="${f1(2*ymBot + 32)}" height="${f1(Ht + 34)}"/>`;
+  g5 += L([xc3, yb - Ht - 20], [xc3, yb + 18], "vis-axis");
+
+  // ЛЕВАЯ ПОЛОВИНА П3 (ВИД СЛЕВА с реальным выгрызанием очерка отверстием K!)
+  const leftUpper = sampleSide(z => P3(-yAt(z, 0), z), Ht, cfg.zt, 16);
+  const leftCut = sampleSide(z => P3(-yAt(z, holeWAt(z)), z), cfg.zt, cfg.zb, 24);
+  const leftLower = sampleSide(z => P3(-yAt(z, 0), z), cfg.zb, 0, 16);
+  g5 += PL([P3(dxW, Ht), ...leftUpper, ...leftCut, ...leftLower, P3(dxW, 0)], "vis-main");
+  if (cfg.top !== "none") {
+    const yH1Left = (cfg.h1 >= cfg.zb && cfg.h1 <= cfg.zt) ? yAt(cfg.h1, holeWAt(cfg.h1)) : Math.max(yAt(cfg.h1 - 0.01, 0), yAt(cfg.h1 + 0.01, 0));
+    g5 += L(P3(-yH1Left, cfg.h1), P3(dxW, cfg.h1), "vis-main");
+  }
+  if (edgeP3) g5 += L(P3(0, 0), P3(0, Ht), "vis-main"); // внешнее ребро сохранено на виде!
+
+  // ПРАВАЯ ПОЛОВИНА П3 (ПРОФИЛЬНЫЙ РАЗРЕЗ от dxW вправо)
+  // Верхняя заштрихованная часть (выше zt)
+  const rightUpper = sampleSide(z => P3(yAt(z, 0), z), Ht, cfg.zt, 16);
+  const zTopW = (cfg.top !== "none" && (cfg.top.startsWith("pyr") || cfg.top === "cone")) ? (Ht - cfg.h2 * (dxW / Math.max(1, ymTop))) : Ht;
+  g5 += PG([P3(dxW, cfg.zt), ...rightUpper.slice().reverse(), P3(dxW, zTopW)], "hatch-poly");
+  // Нижняя заштрихованная часть (ниже zb)
+  const rightLower = sampleSide(z => P3(yAt(z, 0), z), cfg.zb, 0, 16);
+  g5 += PG([P3(dxW, 0), ...rightLower.slice().reverse(), P3(dxW, cfg.zb)], "hatch-poly");
+  // Видимая стенка отверстия в пустоте разреза
+  const rightCut = sampleSide(z => P3(yAt(z, holeWAt(z)), z), cfg.zb, cfg.zt, 24);
+  g5 += PL(rightCut, "vis-main");
+  // Волнистая линия обрыва СПРАВА от оси, если на оси внешнее ребро!
+  if (edgeP3) {
+    g5 += wavyV(xc3 + dxW, yb - zTopW, yb - cfg.zt, 2.8, 3);
+    g5 += wavyV(xc3 + dxW, yb - cfg.zt, yb - cfg.zb, 2.8, 5);
+    g5 += wavyV(xc3 + dxW, yb - cfg.zb, yb, 2.8, 2);
+  }
+
+  const g6 = "";
+
+  const svg = `<svg class="dwg" viewBox="50 40 660 520" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="gostHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="#0f172a" stroke-width="0.9"/>
+  </pattern>
+</defs>
+<g data-step="0">${g0}</g>
+<g data-step="1">${g1}</g>
+<g data-step="2">${g2}</g>
+<g data-step="3">${g3}</g>
+<g data-step="4">${g4}</g>
+<g data-step="5">${g5}</g>
+<g data-step="6">${g6}</g>
+</svg>`;
+
+  const steps = [
+    { phase: "Условие", title: "Исходные данные (П2 и П1)", do: `Перечерчиваем заданные вид спереди (П2) и вид сверху (П1): ${descParts}. Внутри сквозного отверстия K на П2 линия стыка и центральное ребро прерываются.`, why: "Точная перерисовка исходных проекций без лишних линий внутри отверстия K.", check: "Проверь оси симметрии и убедись, что внутри отверстия K идет только осевая." },
+    { phase: "Вид слева П3", title: "Достройка П3 по ΔY и ΔZ", do: "Снимаем циркулем с П1 расстояния ΔY₁ (и ΔY₂ для верхней части) от горизонтальной оси и откладываем влево и вправо от оси на П3. Высоту стыка ΔZ₁ переносим с П2.", why: "Перенос ΔY с П1 и ΔZ с П2 (или через постоянную прямую 45°) строит точный внешний контур вида слева.", check: edgeP3 ? "На вертикальной оси П3 проходит ВНЕШНЕЕ ребро — позже понадобится волнистая справа от оси!" : "На вертикальной оси П3 ребра нет — позже разделим вид и разрез ровно по оси." },
+    { phase: "Отверстие на П1", title: "Построение выхода отверстия K на П1", do: "Отмечаем точки 1 (верх лев), 2 (низ лев), 3 (верх ось), 4 (низ ось) на П2 и опускаем линии связи на П1. Строим выход отверстия на поверхности и штриховую стенку внутри.", why: "Проекционная связь x_П2 = x_П1 задает точные границы выхода сквозного отверстия на виде сверху.", check: "Точки 2 и 4 лежат строго под своими проекциями на П2." },
+    { phase: "Отверстие на П3", title: "Вырез отверстия K на П3 (ΔY₃ и ΔZ₂)", do: "Переносим с П2 высоты отверстия (ΔZ₂ для дна и уровень верха) и снимаем циркулем с П1 расстояние ΔY₃ от оси до точки 2, откладывая его от оси на П3.", why: "Сквозное отверстие K прорезает переднюю и заднюю стороны детали, выгрызая внешний очерк вида слева внутрь до линии 1–2.", check: "Кривая/отрезок стенки 1–2 лежит ближе к оси, чем крайний очерк 3–4." },
+    { phase: "Горизонтальный разрез", title: "Половина разреза А–А (справа на П1)", do: `Проводим секущую плоскость А–А на П2 по ${cfg.hole === "rect" ? "дну отверстия (уровень 2–4)" : "самой широкой части отверстия"}. На П1 СЛЕВА оставляем половину вида сверху (со штриховой стенкой), а СПРАВА строим половину горизонтального разреза А–А со штриховкой 45°.`, why: "По стандарту кафедры РК1 для симметричных деталей вид сверху всегда слева от вертикальной оси, а разрез А–А — справа.", check: "Обозначение А–А со стрелками вниз на П2 и надпись А–А над П1." },
+    { phase: "Профильный разрез", title: "Половина профильного разреза (справа на П3)", do: `СЛЕВА от оси П3 оставляем половину вида слева с реальным вырезом внешнего очерка внутрь до стенки 1–2. СПРАВА строим половину профильного разреза со штриховкой 45° выше и ниже отверстия. ${edgeP3 ? "Так как на оси внешнее ребро, границу ведем волнистой линией СПРАВА от оси." : "Ребра на оси нет — делим ровно по оси."}`, why: "Внешний очерк в зоне сквозного отверстия вырезан насквозь; в пустоте разреза видна дальняя стенка отверстия 1–2.", check: edgeP3 ? "Волнистая линия идет СПРАВА от оси (внешнее ребро сохранено на виде!)." : "Штриховка только по металлу, разделение ровно по оси." },
+    { phase: "Ответ", title: "Чистовой чертеж по ГОСТ 2.305", do: "Проверяем обводку всех видимых контуров основной толстой линией, тонкую штриховку 45°, осевые и обозначение А–А. Нажми «Скрыть вспом.» для чистого вида.", why: "Выполнены все 3 проекции и оба разреза строго по эталонам рабочей тетради РК1.", check: "1) Нет лишних линий внутри K на П2; 2) Вырез очерка на П3; 3) А–А справа на П1; 4) Правильная волнистая." }
+  ];
+  return { svg, steps };
+}
+
+const DATA = buildDrawing();
+const state = { step: 0, zoom: 1, pan: { x: 0, y: 0 }, hideAux: false };
+document.getElementById("svgStage").innerHTML = DATA.svg;
+
+function renderStep() {
+  const cur = state.step, list = DATA.steps;
+  const stage = document.getElementById("svgStage");
+  const svgEl = stage.querySelector("svg");
+  svgEl.classList.toggle("show-all", cur === list.length - 1);
+  stage.querySelectorAll("svg > g[data-step]").forEach(g => {
+    const s = +g.getAttribute("data-step");
+    g.classList.remove("step-hidden", "step-past", "step-active");
+    g.classList.add(s > cur ? "step-hidden" : s === cur ? "step-active" : "step-past");
+  });
+  document.getElementById("stepCounter").textContent = `Шаг ${cur} / ${list.length - 1}`;
+  document.getElementById("stepDots").innerHTML = list.map((_, i) =>
+    `<div class="dot ${i < cur ? "done" : i === cur ? "active" : ""}" onclick="goStep(${i})"></div>`
+  ).join("");
+  const it = list[cur];
+  document.getElementById("sideBody").innerHTML = `
+    <div><span class="pill">Шаг ${cur} из ${list.length - 1} · ${it.phase}</span></div>
+    <h2 class="step-title">${it.title}</h2>
+    <div class="box"><div class="box-h">Что чертим</div><p>${it.do}</p></div>
+    <div class="box"><div class="box-h">Почему так</div><p>${it.why}</p></div>
+    <div class="box chk"><div class="box-h">Что проверить</div><p>${it.check}</p></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1" onclick="stepMove(-1)" ${cur===0?"disabled":""}>← Назад</button>
+      <button class="btn primary" style="flex:1" onclick="stepMove(1)" ${cur===list.length-1?"disabled":""}>Дальше →</button>
+    </div>`;
+  document.getElementById("stepList").innerHTML = list.map((s, i) =>
+    `<div class="step-item ${i===cur?"active":""}" onclick="goStep(${i})"><span class="step-idx">${i}</span><span>${s.title}</span></div>`
+  ).join("");
+}
+function goStep(i) { state.step = Math.max(0, Math.min(DATA.steps.length - 1, i)); renderStep(); }
+function stepMove(d) { goStep(state.step + d); }
+function showAllSteps() { goStep(DATA.steps.length - 1); }
+function toggleAux() {
+  state.hideAux = !state.hideAux;
+  document.getElementById("svgStage").classList.toggle("hide-aux", state.hideAux);
+  const b = document.getElementById("auxBtn");
+  b.classList.toggle("active-toggle", state.hideAux);
+  b.textContent = state.hideAux ? "Показать вспом." : "Скрыть вспом.";
+}
+function applyT() { document.getElementById("svgStage").style.transform = `translate(${state.pan.x}px,${state.pan.y}px) scale(${state.zoom})`; }
+function zoomSheet(dz) { state.zoom = Math.max(0.65, Math.min(2.8, state.zoom + dz)); applyT(); }
+function resetSheet() { state.zoom = 1; state.pan = { x: 0, y: 0 }; applyT(); }
+const paper = document.getElementById("paper");
+let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+paper.addEventListener("pointerdown", e => { drag = true; sx = e.clientX; sy = e.clientY; ox = state.pan.x; oy = state.pan.y; paper.setPointerCapture(e.pointerId); });
+paper.addEventListener("pointermove", e => { if (!drag) return; state.pan.x = ox + (e.clientX - sx); state.pan.y = oy + (e.clientY - sy); applyT(); });
+paper.addEventListener("pointerup", () => { drag = false; });
+paper.addEventListener("dblclick", () => { if (Math.abs(state.zoom - 1) < 0.08) { state.zoom = 1.65; state.pan = { x: 0, y: 0 }; applyT(); } else resetSheet(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const h = document.documentElement; h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+renderStep();
+</script>
+</body>
+</html>
